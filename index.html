@@ -2,670 +2,823 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Visor Electoral PES BC – Promoción del Voto</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta
-    name="description"
-    content="Sistema de consulta electoral y promoción del voto del PES Baja California, con visor por municipio y sección electoral."
-  />
-
-  <!-- Fuente limpia -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap"
-    rel="stylesheet"
-  />
-
+  <title>Visor Electoral PES BC – Sistema de Promoción del Voto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
-      --pes-purple: #6a1b9a;
-      --pes-purple-dark: #4a126f;
-      --pes-purple-soft: #f3e5f5;
-      --bg: #0f1117;
-      --card-bg: #ffffff;
-      --text-main: #1f2933;
-      --text-muted: #6b7280;
-      --accent: #ffca28;
-      --border-soft: #e5e7eb;
-      --danger: #e53935;
-      --success: #43a047;
-      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.22);
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-pill: 999px;
+      --pes-primary: #5b2a86;      /* Morado principal PES BC */
+      --pes-primary-dark: #3b1b57; /* Morado más oscuro */
+      --pes-primary-light: #7a3eb4;
+      --pes-accent: #f7c948;      /* Dorado suave para detalles */
+      --bg-page: #0f0b18;
+      --card-bg: #1e1630;
+      --card-border: #36234f;
+      --text-main: #f7f4ff;
+      --text-muted: #c5b8e6;
+      --success: #3dd68c;
+      --danger: #ff5c7a;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
-      font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top left, #311b92 0, #0f1117 45%);
-      color: #f9fafb;
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #7a3eb4 0, #0f0b18 35%, #05030a 100%);
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      justify-content: center;
-      align-items: stretch;
-    }
-
-    .app-shell {
-      max-width: 1400px;
-      width: 100%;
-      margin: 18px;
-      background: rgba(15, 23, 42, 0.88);
-      border-radius: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      display: flex;
       flex-direction: column;
-      overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      backdrop-filter: blur(12px);
     }
 
-    header.app-header {
-      padding: 18px 22px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.45);
-      background: linear-gradient(
-        120deg,
-        rgba(106, 27, 154, 0.92),
-        rgba(94, 53, 177, 0.92)
-      );
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .logo-wrap {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: white;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 6px;
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
-    }
-
-    .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .title-block {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .title-block h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-
-    .title-block span {
-      font-size: 0.88rem;
-      font-weight: 400;
-      opacity: 0.95;
-    }
-
-    .tagline-pill {
-      margin-left: auto;
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.14);
-      font-size: 0.8rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tag-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-    }
-
-    main.app-main {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .map-pane {
-      flex: 1.6;
-      border-right: 1px solid rgba(31, 41, 55, 0.9);
-      background: #020617;
-      position: relative;
-    }
-
-    .map-pane iframe {
-      border: none;
-      width: 100%;
-      height: 100%;
-    }
-
-    .map-overlay {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(15, 23, 42, 0.85);
-      color: #e5e7eb;
-      font-size: 0.75rem;
-      border: 1px solid rgba(148, 163, 184, 0.65);
-      backdrop-filter: blur(10px);
-    }
-
-    .sidebar {
-      flex: 1;
-      padding: 16px 16px 18px;
-      background: radial-gradient(circle at top, #4a148c 0, #020617 55%);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      color: #f9fafb;
-    }
-
-    .sidebar-section {
-      background: rgba(15, 23, 42, 0.92);
-      border-radius: var(--radius-lg);
-      padding: 14px 16px 16px;
-      box-shadow: var(--shadow-soft);
-      border: 1px solid rgba(148, 163, 184, 0.6);
-    }
-
-    .sidebar-section h2 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 8px;
+    /* Top bar */
+    .topbar {
+      background: linear-gradient(90deg, var(--pes-primary-dark), var(--pes-primary));
+      padding: 0.75rem 1.8rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1.5rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .logo-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-wrapper {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15),
+                  0 8px 16px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-text h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
     }
 
-    .sidebar-section h2 span {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .section-subtitle {
+    .logo-text p {
+      margin: 0.05rem 0 0;
       font-size: 0.78rem;
-      color: #cbd5f5;
-      margin-bottom: 8px;
-      line-height: 1.4;
+      color: #efe6ff;
+      opacity: 0.9;
     }
 
-    .stats-grid {
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .chip {
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(15, 4, 42, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #fdfbff;
+    }
+
+    .chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    /* Layout main */
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 55%) minmax(350px, 45%);
+      gap: 1rem;
+      padding: 0.75rem 1rem 1.5rem;
+    }
+
+    /* Map container */
+    .map-card {
+      background: rgba(6, 3, 17, 0.9);
+      border-radius: 18px;
+      border: 1px solid rgba(122, 62, 180, 0.45);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .map-card-header {
+      padding: 0.5rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: linear-gradient(90deg, #1b102e, #2b1846);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .badge {
+      background: rgba(7, 3, 23, 0.8);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.3rem 0.7rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .badge strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .map-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+      min-height: 420px;
+      background: #f4f4f4;
+    }
+
+    /* Panel derecho */
+    .panel-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 0.9rem 1rem 1.1rem;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+
+    .card-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffe6ff;
+      background: rgba(91, 42, 134, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    /* Summary stats */
+    .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 6px;
+      gap: 0.6rem;
+      margin-top: 0.35rem;
     }
 
     .stat-card {
-      background: rgba(15, 23, 42, 1);
-      border-radius: var(--radius-md);
-      padding: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #291c44;
+      border-radius: 14px;
+      padding: 0.55rem 0.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .stat-label {
-      font-size: 0.7rem;
-      color: #9ca3af;
-      margin-bottom: 4px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
     }
 
     .stat-value {
-      font-size: 0.95rem;
+      margin-top: 0.17rem;
+      font-size: 1.05rem;
       font-weight: 700;
+      color: #ffffff;
     }
 
-    .stat-value.positive {
-      color: var(--success);
-    }
-
-    .stat-value.alert {
-      color: var(--danger);
-    }
-
-    form#promovidos-form {
+    /* Formulario captura */
+    .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 6px;
+      gap: 0.5rem 0.8rem;
+      margin-top: 0.35rem;
     }
 
-    form#promovidos-form .full-row {
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .form-group.full {
       grid-column: 1 / -1;
     }
 
     label {
-      font-size: 0.76rem;
-      color: #e5e7eb;
-      margin-bottom: 2px;
-      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
     }
 
-    input,
-    select {
-      width: 100%;
-      padding: 6px 9px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.7);
-      font-size: 0.8rem;
-      background: rgba(15, 23, 42, 0.95);
-      color: #f9fafb;
+    select,
+    input {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      background: #120b24;
+      color: var(--text-main);
       outline: none;
     }
 
-    input:focus,
-    select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(255, 202, 40, 0.6);
+    select:focus,
+    input:focus {
+      border-color: var(--pes-accent);
+      box-shadow: 0 0 0 1px rgba(247, 201, 72, 0.25);
     }
 
-    button.primary-btn {
-      grid-column: 1 / -1;
-      margin-top: 4px;
-      padding: 7px 10px;
-      border-radius: 999px;
+    .button-row {
+      margin-top: 0.6rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-primary {
       border: none;
-      font-size: 0.82rem;
-      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
-      background: linear-gradient(135deg, var(--pes-purple), var(--pes-purple-dark));
-      color: #f9fafb;
+      background: radial-gradient(circle at top left, var(--pes-primary-light), var(--pes-primary-dark));
+      color: #ffffff;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7);
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 10px 25px rgba(88, 28, 135, 0.75);
+      gap: 0.35rem;
     }
 
-    button.primary-btn:hover {
-      filter: brightness(1.05);
-      transform: translateY(-1px);
-    }
-
-    button.primary-btn:active {
-      transform: translateY(0);
-      box-shadow: 0 6px 14px rgba(88, 28, 135, 0.7);
-    }
-
-    .pill {
-      padding: 2px 8px;
+    .btn-secondary {
       border-radius: 999px;
-      font-size: 0.7rem;
-      background: rgba(76, 175, 80, 0.18);
-      color: #bbf7d0;
-      border: 1px solid rgba(74, 222, 128, 0.5);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #e5d8ff;
+      cursor: pointer;
     }
 
-    .records-list {
-      margin-top: 6px;
-      max-height: 190px;
-      overflow-y: auto;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(148, 163, 184, 0.7);
-      background: rgba(15, 23, 42, 0.9);
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: translateY(1px);
     }
 
-    .records-list table {
+    .hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Tablas */
+    .table-wrapper {
+      margin-top: 0.4rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      background: #170f29;
+    }
+
+    table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.76rem;
+      font-size: 0.73rem;
     }
 
-    .records-list thead {
-      position: sticky;
-      top: 0;
-      background: rgba(15, 23, 42, 1);
+    thead {
+      background: #231638;
     }
 
-    .records-list th,
-    .records-list td {
-      padding: 5px 7px;
-      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+    th,
+    td {
+      padding: 0.3rem 0.5rem;
       text-align: left;
+      white-space: nowrap;
     }
 
-    .records-list tbody tr:nth-child(even) {
-      background: rgba(17, 24, 39, 0.95);
+    th {
+      font-weight: 600;
+      color: #f1e7ff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .records-list tbody tr:hover {
-      background: rgba(30, 64, 175, 0.5);
+    tbody tr:nth-child(odd) {
+      background: rgba(255, 255, 255, 0.01);
     }
 
-    .empty-msg {
-      padding: 8px;
-      font-size: 0.75rem;
-      color: #9ca3af;
-      text-align: center;
+    tbody tr:hover {
+      background: rgba(124, 73, 182, 0.18);
     }
 
-    footer.app-footer {
-      padding: 8px 14px;
-      border-top: 1px solid rgba(31, 41, 55, 0.9);
-      font-size: 0.72rem;
+    .badge-type {
+      padding: 0.05rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .badge-type.afiliado {
+      background: rgba(61, 214, 140, 0.14);
+      border-color: rgba(61, 214, 140, 0.5);
+    }
+
+    .badge-type.simpatizante {
+      background: rgba(247, 201, 72, 0.14);
+      border-color: rgba(247, 201, 72, 0.5);
+    }
+
+    .badge-type.estructura {
+      background: rgba(90, 225, 255, 0.14);
+      border-color: rgba(90, 225, 255, 0.5);
+    }
+
+    .badge-level {
+      padding: 0.05rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Footer */
+    footer {
+      padding: 0.6rem 1.4rem 0.9rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: #9ca3af;
-      background: #020617;
+      gap: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 5, 24, 0.96);
     }
 
-    footer.app-footer a {
-      color: #e5e7eb;
-      text-decoration: none;
+    footer span strong {
+      color: #ffffff;
     }
 
-    footer.app-footer a:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 980px) {
-      .app-shell {
-        margin: 8px;
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
       }
-      main.app-main {
+      .map-frame {
+        min-height: 340px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
         flex-direction: column;
+        align-items: flex-start;
       }
-      .map-pane {
-        height: 360px;
-        border-right: none;
-        border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      .layout {
+        padding-inline: 0.65rem;
       }
-    }
-
-    @media (max-width: 640px) {
-      header.app-header {
-        flex-wrap: wrap;
-        gap: 10px;
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .tagline-pill {
-        width: 100%;
-        justify-content: center;
+      .form-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="app-header">
-      <div class="logo-wrap">
-        <!-- Asegúrate de tener pesbc-logo.png en el mismo directorio -->
-        <img src="pesbc-logo.png" alt="Logo PES BC" />
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="logo-title">
+      <div class="logo-wrapper">
+        <!-- Logo redondeado PES BC -->
+        <img src="pesbc-logo.png.jpg" alt="PES BC" class="logo" />
       </div>
-      <div class="title-block">
+      <div class="logo-text">
         <h1>Visor Electoral – PES Baja California</h1>
-        <span>Sistema de consulta territorial y promoción del voto por sección</span>
+        <p>Sistema de consulta territorial y <strong>promoción del voto</strong> por sección electoral</p>
       </div>
-      <div class="tagline-pill">
-        <span class="tag-dot"></span>
-        <span>Panel operativo de estructura</span>
+    </div>
+    <div class="topbar-actions">
+      <div class="chip">
+        <span class="dot"></span>
+        Panel operativo de estructura y promotores
       </div>
-    </header>
+    </div>
+  </header>
 
-    <main class="app-main">
-      <!-- PANEL DEL MAPA -->
-      <section class="map-pane">
-        <div class="map-overlay">
-          <div class="chip">Mapa base: Sección / Distrito / Municipio</div>
-          <div class="chip">Fuente: QGIS · qgis2web · Leaflet</div>
+  <main class="layout">
+    <!-- Columna mapa -->
+    <section class="map-card">
+      <div class="map-card-header">
+        <div class="badge">
+          <strong>Mapa base:</strong> Sección / Distrito / Municipio
         </div>
-        <!-- Aquí se incrusta tu mapa ya publicado -->
-        <iframe
-          src="https://jaredhortiales.github.io/mapa-baja-california/"
-          title="Mapa electoral Baja California"
-          loading="lazy"
-        ></iframe>
-      </section>
+        <div class="badge">
+          Fuente: QGIS · qgis2web · Leaflet
+        </div>
+      </div>
+      <!-- Mapa: usamos el visor ya publicado -->
+      <iframe
+        class="map-frame"
+        src="https://jaredhortiales.github.io/mapa-baja-california/"
+        title="Mapa electoral Baja California"
+      ></iframe>
+    </section>
 
-      <!-- SIDEBAR ELECTORAL -->
-      <aside class="sidebar">
-        <!-- RESUMEN EJECUTIVO -->
-        <section class="sidebar-section">
-          <h2>
-            Resumen operativo
-            <span>Promoción del voto</span>
-          </h2>
-          <p class="section-subtitle">
-            Registro rápido de <strong>promovidos</strong> por sección electoral para dar
-            seguimiento a la cobertura territorial del PES BC.
-          </p>
-
-          <div class="stats-grid" id="stats-grid">
-            <div class="stat-card">
-              <div class="stat-label">Total de promovidos</div>
-              <div class="stat-value positive" id="stat-total">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Secciones capturadas</div>
-              <div class="stat-value" id="stat-secciones">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Promedio x sección</div>
-              <div class="stat-value" id="stat-promedio">0</div>
+    <!-- Columna panel electoral -->
+    <section class="panel-column">
+      <!-- Resumen operativo -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Resumen operativo</div>
+            <div class="card-subtitle">
+              Monitoreo en tiempo real de la <strong>promoción del voto</strong> por sección electoral.
             </div>
           </div>
-        </section>
+          <span class="tag">Promoción del voto · Estructura</span>
+        </div>
 
-        <!-- FORMULARIO DE CAPTURA -->
-        <section class="sidebar-section">
-          <h2>
-            Captura de promovidos
-            <span>Sección electoral</span>
-          </h2>
-          <p class="section-subtitle">
-            Ingresa los datos básicos para cada sección trabajada. La información se
-            mantiene en esta sesión del navegador para efectos de simulación y análisis
-            interno del equipo.
-          </p>
+        <div class="summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total de promovidos</div>
+            <div class="stat-value" id="stat-total-promovidos">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Secciones capturadas</div>
+            <div class="stat-value" id="stat-secciones">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Promedio x sección</div>
+            <div class="stat-value" id="stat-promedio">0</div>
+          </div>
+        </div>
+      </article>
 
-          <form id="promovidos-form">
-            <div>
+      <!-- Captura de promovidos -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Captura de promovidos</div>
+            <div class="card-subtitle">
+              Registro de personas contactadas por <strong>promotor</strong> y <strong>sección electoral</strong>.
+            </div>
+          </div>
+          <span class="tag">Sección electoral</span>
+        </div>
+
+        <form id="form-captura">
+          <div class="form-grid">
+            <div class="form-group">
               <label for="municipio">Municipio</label>
               <select id="municipio" required>
-                <option value="">Selecciona…</option>
+                <option value="">Seleccionar...</option>
                 <option value="Tijuana">Tijuana</option>
                 <option value="Mexicali">Mexicali</option>
                 <option value="Ensenada">Ensenada</option>
                 <option value="Tecate">Tecate</option>
-                <option value="Playas de Rosarito">Playas de Rosarito</option>
+                <option value="Rosarito">Playas de Rosarito</option>
               </select>
             </div>
 
-            <div>
+            <div class="form-group">
+              <label for="distrito">Distrito local</label>
+              <input id="distrito" type="text" placeholder="Ej. 09" required />
+            </div>
+
+            <div class="form-group">
               <label for="seccion">Sección electoral</label>
-              <input
-                type="number"
-                id="seccion"
-                min="1"
-                step="1"
-                placeholder="Ej. 1254"
-                required
-              />
+              <input id="seccion" type="text" placeholder="Ej. 1234" required />
             </div>
 
-            <div>
-              <label for="distrito-local">Distrito local</label>
-              <input
-                type="number"
-                id="distrito-local"
-                min="1"
-                max="17"
-                step="1"
-                placeholder="Ej. 9"
-              />
-            </div>
-
-            <div>
-              <label for="categoria">Tipo de promovido</label>
-              <select id="categoria">
-                <option value="Estructura">Estructura</option>
-                <option value="Simpatizante">Simpatizante</option>
-                <option value="Líder social">Líder social</option>
-                <option value="Representante de casilla">Representante</option>
+            <div class="form-group">
+              <label for="tipo-promovido">Tipo de promovido</label>
+              <select id="tipo-promovido" required>
+                <option value="">Seleccionar...</option>
+                <option value="AFILIADO">Afiliado</option>
+                <option value="SIMPATIZANTE">Simpatizante</option>
+                <option value="ESTRUCTURA">Estructura</option>
+                <option value="LIDERAZGO">Liderazgo / Enlace</option>
               </select>
             </div>
 
-            <div class="full-row">
-              <label for="promovidos">Número de promovidos</label>
-              <input
-                type="number"
-                id="promovidos"
-                min="0"
-                step="1"
-                placeholder="Cantidad en la sección"
-                required
-              />
+            <div class="form-group full">
+              <label for="nombre-promovido">Nombre completo del promovido</label>
+              <input id="nombre-promovido" type="text" placeholder="Nombre y apellidos" required />
             </div>
 
-            <button type="submit" class="primary-btn">
-              Registrar sección
-              <span class="pill">Actualiza tablero</span>
-            </button>
-          </form>
-        </section>
+            <div class="form-group full">
+              <label for="promotor">Nombre del promotor responsable</label>
+              <input id="promotor" type="text" placeholder="Ej. Juan Pérez, coordinador de zona" required />
+            </div>
 
-        <!-- TABLA DE REGISTROS -->
-        <section class="sidebar-section">
-          <h2>
-            Tablero de secciones
-            <span>Detalle capturado</span>
-          </h2>
-          <div class="records-list" id="records-container">
-            <div class="empty-msg">
-              Aún no hay secciones registradas. Utiliza el formulario de arriba para
-              agregar el primer registro.
+            <div class="form-group full">
+              <label for="nivel-promotor">Nivel del promotor (multinivel)</label>
+              <select id="nivel-promotor" required>
+                <option value="">Seleccionar...</option>
+                <option value="Estructura estatal">Estructura estatal</option>
+                <option value="Coordinación municipal">Coordinación municipal</option>
+                <option value="Coordinación distrital">Coordinación distrital</option>
+                <option value="Coordinación seccional">Coordinación seccional</option>
+                <option value="Promotor de zona / manzana">Promotor de zona / manzana</option>
+              </select>
             </div>
           </div>
-        </section>
-      </aside>
-    </main>
 
-    <footer class="app-footer">
-      <span>
-        Visor electoral experimental para uso interno del
-        <strong>PES Baja California</strong>.
-      </span>
-      <span>
-        Mapa base:
-        <a href="https://jaredhortiales.github.io/mapa-baja-california/" target="_blank"
-          >Baja California – secciones electorales</a
-        >
-      </span>
-    </footer>
-  </div>
+          <div class="button-row">
+            <button type="submit" class="btn-primary">
+              Registrar promovido
+            </button>
+            <button type="button" class="btn-secondary" id="btn-reset">
+              Limpiar captura
+            </button>
+          </div>
+          <p class="hint">
+            La información se almacena en esta sesión del navegador para simulación y análisis rápido del equipo
+            electoral. Para trabajo de campo real se recomienda vincular este visor con una base de datos central.
+          </p>
+        </form>
+      </article>
+
+      <!-- Tablero de secciones -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tablero de secciones</div>
+            <div class="card-subtitle">
+              Concentrado de <strong>promovidos</strong> por municipio, sección y distrito local.
+            </div>
+          </div>
+          <span class="tag">Detalle capturado</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Municipio</th>
+                <th>Sección</th>
+                <th>Dist. local</th>
+                <th>Promovidos</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-secciones">
+              <tr>
+                <td colspan="4" style="text-align:center; padding:0.45rem;">
+                  Sin información aún. Registra al primer promovido.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Panel multinivel de promotores -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Panel multinivel de promotores</div>
+            <div class="card-subtitle">
+              Visualiza cuántos promovidos aporta cada <strong>promotor</strong> y desde qué nivel de estructura.
+            </div>
+          </div>
+          <span class="tag">Estructura · Multinivel</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Promotor</th>
+                <th>Nivel de estructura</th>
+                <th>Promovidos</th>
+                <th>Secciones cubiertas</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-promotores">
+              <tr>
+                <td colspan="4" style="text-align:center; padding:0.45rem;">
+                  Aún no hay promotores registrados en esta sesión.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>
+      Desarrollado con tecnología de <strong>Ingeniería Electoral Consultores</strong>. Uso interno para simulación y
+      planeación electoral.
+    </span>
+    <span>
+      Versión prototipo · Datos de prueba &nbsp;|&nbsp; PES Baja California
+    </span>
+  </footer>
 
   <script>
-    // Estructura en memoria para la sesión actual
-    const records = [];
+    // Estado en memoria (solo sesión actual)
+    const registros = [];
 
-    const form = document.getElementById("promovidos-form");
-    const statTotal = document.getElementById("stat-total");
+    const form = document.getElementById("form-captura");
+    const btnReset = document.getElementById("btn-reset");
+
+    const statTotal = document.getElementById("stat-total-promovidos");
     const statSecciones = document.getElementById("stat-secciones");
     const statPromedio = document.getElementById("stat-promedio");
-    const recordsContainer = document.getElementById("records-container");
 
-    function actualizarEstadisticas() {
-      const total = records.reduce((sum, r) => sum + r.promovidos, 0);
-      const secciones = records.length;
-      const promedio = secciones > 0 ? Math.round((total / secciones) * 10) / 10 : 0;
-
-      statTotal.textContent = total;
-      statSecciones.textContent = secciones;
-      statPromedio.textContent = promedio;
-    }
-
-    function renderTabla() {
-      if (records.length === 0) {
-        recordsContainer.innerHTML =
-          '<div class="empty-msg">Aún no hay secciones registradas. Utiliza el formulario de arriba para agregar el primer registro.</div>';
-        return;
-      }
-
-      let html = `
-        <table>
-          <thead>
-            <tr>
-              <th>Municipio</th>
-              <th>Sec.</th>
-              <th>Dist. local</th>
-              <th>Tipo</th>
-              <th>Promovidos</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
-      for (const r of records) {
-        html += `
-          <tr>
-            <td>${r.municipio}</td>
-            <td>${r.seccion}</td>
-            <td>${r.distritoLocal || "-"}</td>
-            <td>${r.categoria}</td>
-            <td>${r.promovidos}</td>
-          </tr>
-        `;
-      }
-
-      html += "</tbody></table>";
-      recordsContainer.innerHTML = html;
-    }
+    const tbodySecciones = document.getElementById("tbody-secciones");
+    const tbodyPromotores = document.getElementById("tbody-promotores");
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
 
       const municipio = document.getElementById("municipio").value.trim();
+      const distrito = document.getElementById("distrito").value.trim();
       const seccion = document.getElementById("seccion").value.trim();
-      const distritoLocal = document.getElementById("distrito-local").value.trim();
-      const categoria = document.getElementById("categoria").value;
-      const promovidos = parseInt(
-        document.getElementById("promovidos").value,
-        10
-      );
+      const tipo = document.getElementById("tipo-promovido").value;
+      const nombrePromovido = document.getElementById("nombre-promovido").value.trim();
+      const promotor = document.getElementById("promotor").value.trim();
+      const nivelPromotor = document.getElementById("nivel-promotor").value;
 
-      if (!municipio || !seccion || Number.isNaN(promovidos)) {
-        alert("Por favor completa municipio, sección y número de promovidos.");
+      if (!municipio || !distrito || !seccion || !tipo || !nombrePromovido || !promotor || !nivelPromotor) {
+        alert("Por favor, completa todos los campos de captura.");
         return;
       }
 
-      records.push({
+      registros.push({
         municipio,
+        distrito,
         seccion,
-        distritoLocal,
-        categoria,
-        promovidos,
+        tipo,
+        nombrePromovido,
+        promotor,
+        nivelPromotor,
+        fecha: new Date().toISOString(),
       });
 
-      actualizarEstadisticas();
-      renderTabla();
+      form.reset();
+      actualizarResumen();
+      renderTableroSecciones();
+      renderTableroPromotores();
+    });
+
+    btnReset.addEventListener("click", () => {
       form.reset();
     });
+
+    function actualizarResumen() {
+      const total = registros.length;
+      statTotal.textContent = total;
+
+      const seccionesUnicas = new Set(registros.map((r) => `${r.municipio}|${r.seccion}|${r.distrito}`));
+      const numSecciones = seccionesUnicas.size;
+      statSecciones.textContent = numSecciones;
+
+      const promedio = numSecciones > 0 ? (total / numSecciones).toFixed(1) : 0;
+      statPromedio.textContent = promedio;
+    }
+
+    function renderTableroSecciones() {
+      if (registros.length === 0) {
+        tbodySecciones.innerHTML =
+          '<tr><td colspan="4" style="text-align:center; padding:0.45rem;">Sin información aún. Registra al primer promovido.</td></tr>';
+        return;
+      }
+
+      // Agregamos por municipio + sección + distrito
+      const mapa = new Map();
+      for (const r of registros) {
+        const key = `${r.municipio}|${r.seccion}|${r.distrito}`;
+        if (!mapa.has(key)) {
+          mapa.set(key, { municipio: r.municipio, seccion: r.seccion, distrito: r.distrito, total: 0 });
+        }
+        mapa.get(key).total += 1;
+      }
+
+      const filas = Array.from(mapa.values())
+        .sort((a, b) => a.municipio.localeCompare(b.municipio) || a.seccion.localeCompare(b.seccion))
+        .map(
+          (row) => `
+        <tr>
+          <td>${row.municipio}</td>
+          <td>${row.seccion}</td>
+          <td>${row.distrito}</td>
+          <td>${row.total}</td>
+        </tr>
+      `
+        )
+        .join("");
+
+      tbodySecciones.innerHTML = filas;
+    }
+
+    function renderTableroPromotores() {
+      if (registros.length === 0) {
+        tbodyPromotores.innerHTML =
+          '<tr><td colspan="4" style="text-align:center; padding:0.45rem;">Aún no hay promotores registrados en esta sesión.</td></tr>';
+        return;
+      }
+
+      // Agregamos por promotor + nivel
+      const mapa = new Map();
+      for (const r of registros) {
+        const key = `${r.promotor}|${r.nivelPromotor}`;
+        if (!mapa.has(key)) {
+          mapa.set(key, {
+            promotor: r.promotor,
+            nivel: r.nivelPromotor,
+            total: 0,
+            secciones: new Set(),
+          });
+        }
+        const item = mapa.get(key);
+        item.total += 1;
+        item.secciones.add(`${r.municipio}|${r.seccion}|${r.distrito}`);
+      }
+
+      const filas = Array.from(mapa.values())
+        .sort((a, b) => b.total - a.total || a.promotor.localeCompare(b.promotor))
+        .map(
+          (row) => `
+        <tr>
+          <td>${row.promotor}</td>
+          <td><span class="badge-level">${row.nivel}</span></td>
+          <td>${row.total}</td>
+          <td>${row.secciones.size}</td>
+        </tr>
+      `
+        )
+        .join("");
+
+      tbodyPromotores.innerHTML = filas;
+    }
+
+    // Inicializamos estado
+    actualizarResumen();
   </script>
 </body>
 </html>
+
+

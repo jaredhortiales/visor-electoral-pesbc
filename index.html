@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Visor Electoral PES BC – Promoción del Voto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Sistema de consulta electoral y promoción del voto del PES Baja California, con visor por municipio y sección electoral."
+  />
+
+  <!-- Fuente limpia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --pes-purple: #6a1b9a;
+      --pes-purple-dark: #4a126f;
+      --pes-purple-soft: #f3e5f5;
+      --bg: #0f1117;
+      --card-bg: #ffffff;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --accent: #ffca28;
+      --border-soft: #e5e7eb;
+      --danger: #e53935;
+      --success: #43a047;
+      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.22);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #311b92 0, #0f1117 45%);
+      color: #f9fafb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      max-width: 1400px;
+      width: 100%;
+      margin: 18px;
+      background: rgba(15, 23, 42, 0.88);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    header.app-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.45);
+      background: linear-gradient(
+        120deg,
+        rgba(106, 27, 154, 0.92),
+        rgba(94, 53, 177, 0.92)
+      );
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title-block h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .title-block span {
+      font-size: 0.88rem;
+      font-weight: 400;
+      opacity: 0.95;
+    }
+
+    .tagline-pill {
+      margin-left: auto;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    main.app-main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .map-pane {
+      flex: 1.6;
+      border-right: 1px solid rgba(31, 41, 55, 0.9);
+      background: #020617;
+      position: relative;
+    }
+
+    .map-pane iframe {
+      border: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e5e7eb;
+      font-size: 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar {
+      flex: 1;
+      padding: 16px 16px 18px;
+      background: radial-gradient(circle at top, #4a148c 0, #020617 55%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: #f9fafb;
+    }
+
+    .sidebar-section {
+      background: rgba(15, 23, 42, 0.92);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px 16px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .sidebar-section h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .sidebar-section h2 span {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .section-subtitle {
+      font-size: 0.78rem;
+      color: #cbd5f5;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 1);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .stat-value.positive {
+      color: var(--success);
+    }
+
+    .stat-value.alert {
+      color: var(--danger);
+    }
+
+    form#promovidos-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    form#promovidos-form .full-row {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.76rem;
+      color: #e5e7eb;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 0.8rem;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f9fafb;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(255, 202, 40, 0.6);
+    }
+
+    button.primary-btn {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--pes-purple), var(--pes-purple-dark));
+      color: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 10px 25px rgba(88, 28, 135, 0.75);
+    }
+
+    button.primary-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    button.primary-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(88, 28, 135, 0.7);
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: rgba(76, 175, 80, 0.18);
+      color: #bbf7d0;
+      border: 1px solid rgba(74, 222, 128, 0.5);
+    }
+
+    .records-list {
+      margin-top: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .records-list table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    .records-list thead {
+      position: sticky;
+      top: 0;
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .records-list th,
+    .records-list td {
+      padding: 5px 7px;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+      text-align: left;
+    }
+
+    .records-list tbody tr:nth-child(even) {
+      background: rgba(17, 24, 39, 0.95);
+    }
+
+    .records-list tbody tr:hover {
+      background: rgba(30, 64, 175, 0.5);
+    }
+
+    .empty-msg {
+      padding: 8px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    footer.app-footer {
+      padding: 8px 14px;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      font-size: 0.72rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #9ca3af;
+      background: #020617;
+    }
+
+    footer.app-footer a {
+      color: #e5e7eb;
+      text-decoration: none;
+    }
+
+    footer.app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 980px) {
+      .app-shell {
+        margin: 8px;
+      }
+      main.app-main {
+        flex-direction: column;
+      }
+      .map-pane {
+        height: 360px;
+        border-right: none;
+        border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.app-header {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .tagline-pill {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="logo-wrap">
+        <!-- Asegúrate de tener pesbc-logo.png en el mismo directorio -->
+        <img src="pesbc-logo.png" alt="Logo PES BC" />
+      </div>
+      <div class="title-block">
+        <h1>Visor Electoral – PES Baja California</h1>
+        <span>Sistema de consulta territorial y promoción del voto por sección</span>
+      </div>
+      <div class="tagline-pill">
+        <span class="tag-dot"></span>
+        <span>Panel operativo de estructura</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- PANEL DEL MAPA -->
+      <section class="map-pane">
+        <div class="map-overlay">
+          <div class="chip">Mapa base: Sección / Distrito / Municipio</div>
+          <div class="chip">Fuente: QGIS · qgis2web · Leaflet</div>
+        </div>
+        <!-- Aquí se incrusta tu mapa ya publicado -->
+        <iframe
+          src="https://jaredhortiales.github.io/mapa-baja-california/"
+          title="Mapa electoral Baja California"
+          loading="lazy"
+        ></iframe>
+      </section>
+
+      <!-- SIDEBAR ELECTORAL -->
+      <aside class="sidebar">
+        <!-- RESUMEN EJECUTIVO -->
+        <section class="sidebar-section">
+          <h2>
+            Resumen operativo
+            <span>Promoción del voto</span>
+          </h2>
+          <p class="section-subtitle">
+            Registro rápido de <strong>promovidos</strong> por sección electoral para dar
+            seguimiento a la cobertura territorial del PES BC.
+          </p>
+
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total de promovidos</div>
+              <div class="stat-value positive" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Secciones capturadas</div>
+              <div class="stat-value" id="stat-secciones">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Promedio x sección</div>
+              <div class="stat-value" id="stat-promedio">0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FORMULARIO DE CAPTURA -->
+        <section class="sidebar-section">
+          <h2>
+            Captura de promovidos
+            <span>Sección electoral</span>
+          </h2>
+          <p class="section-subtitle">
+            Ingresa los datos básicos para cada sección trabajada. La información se
+            mantiene en esta sesión del navegador para efectos de simulación y análisis
+            interno del equipo.
+          </p>
+
+          <form id="promovidos-form">
+            <div>
+              <label for="municipio">Municipio</label>
+              <select id="municipio" required>
+                <option value="">Selecciona…</option>
+                <option value="Tijuana">Tijuana</option>
+                <option value="Mexicali">Mexicali</option>
+                <option value="Ensenada">Ensenada</option>
+                <option value="Tecate">Tecate</option>
+                <option value="Playas de Rosarito">Playas de Rosarito</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="seccion">Sección electoral</label>
+              <input
+                type="number"
+                id="seccion"
+                min="1"
+                step="1"
+                placeholder="Ej. 1254"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="distrito-local">Distrito local</label>
+              <input
+                type="number"
+                id="distrito-local"
+                min="1"
+                max="17"
+                step="1"
+                placeholder="Ej. 9"
+              />
+            </div>
+
+            <div>
+              <label for="categoria">Tipo de promovido</label>
+              <select id="categoria">
+                <option value="Estructura">Estructura</option>
+                <option value="Simpatizante">Simpatizante</option>
+                <option value="Líder social">Líder social</option>
+                <option value="Representante de casilla">Representante</option>
+              </select>
+            </div>
+
+            <div class="full-row">
+              <label for="promovidos">Número de promovidos</label>
+              <input
+                type="number"
+                id="promovidos"
+                min="0"
+                step="1"
+                placeholder="Cantidad en la sección"
+                required
+              />
+            </div>
+
+            <button type="submit" class="primary-btn">
+              Registrar sección
+              <span class="pill">Actualiza tablero</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- TABLA DE REGISTROS -->
+        <section class="sidebar-section">
+          <h2>
+            Tablero de secciones
+            <span>Detalle capturado</span>
+          </h2>
+          <div class="records-list" id="records-container">
+            <div class="empty-msg">
+              Aún no hay secciones registradas. Utiliza el formulario de arriba para
+              agregar el primer registro.
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>
+        Visor electoral experimental para uso interno del
+        <strong>PES Baja California</strong>.
+      </span>
+      <span>
+        Mapa base:
+        <a href="https://jaredhortiales.github.io/mapa-baja-california/" target="_blank"
+          >Baja California – secciones electorales</a
+        >
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    // Estructura en memoria para la sesión actual
+    const records = [];
+
+    const form = document.getElementById("promovidos-form");
+    const statTotal = document.getElementById("stat-total");
+    const statSecciones = document.getElementById("stat-secciones");
+    const statPromedio = document.getElementById("stat-promedio");
+    const recordsContainer = document.getElementById("records-container");
+
+    function actualizarEstadisticas() {
+      const total = records.reduce((sum, r) => sum + r.promovidos, 0);
+      const secciones = records.length;
+      const promedio = secciones > 0 ? Math.round((total / secciones) * 10) / 10 : 0;
+
+      statTotal.textContent = total;
+      statSecciones.textContent = secciones;
+      statPromedio.textContent = promedio;
+    }
+
+    function renderTabla() {
+      if (records.length === 0) {
+        recordsContainer.innerHTML =
+          '<div class="empty-msg">Aún no hay secciones registradas. Utiliza el formulario de arriba para agregar el primer registro.</div>';
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Municipio</th>
+              <th>Sec.</th>
+              <th>Dist. local</th>
+              <th>Tipo</th>
+              <th>Promovidos</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      for (const r of records) {
+        html += `
+          <tr>
+            <td>${r.municipio}</td>
+            <td>${r.seccion}</td>
+            <td>${r.distritoLocal || "-"}</td>
+            <td>${r.categoria}</td>
+            <td>${r.promovidos}</td>
+          </tr>
+        `;
+      }
+
+      html += "</tbody></table>";
+      recordsContainer.innerHTML = html;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const municipio = document.getElementById("municipio").value.trim();
+      const seccion = document.getElementById("seccion").value.trim();
+      const distritoLocal = document.getElementById("distrito-local").value.trim();
+      const categoria = document.getElementById("categoria").value;
+      const promovidos = parseInt(
+        document.getElementById("promovidos").value,
+        10
+      );
+
+      if (!municipio || !seccion || Number.isNaN(promovidos)) {
+        alert("Por favor completa municipio, sección y número de promovidos.");
+        return;
+      }
+
+      records.push({
+        municipio,
+        seccion,
+        distritoLocal,
+        categoria,
+        promovidos,
+      });
+
+      actualizarEstadisticas();
+      renderTabla();
+      form.reset();
+    });
+  </script>
+</body>
+</html>
